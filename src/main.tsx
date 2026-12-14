@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useLayoutEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useLayoutEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Check,
@@ -30,8 +30,9 @@ import {
 } from './data'
 import { Artwork, Cover } from './Cover'
 import { Viewer } from './Viewer'
-import Collection from './Collection'
 import './style.css'
+
+const Collection = lazy(() => import('./Collection'))
 
 // A small repeatable texture is shared by the cover and its surroundings.
 function grain() {
@@ -433,14 +434,16 @@ function App() {
         )}
       </div>
       {(panel === 'bag' || panel === 'saved') && (
-        <Collection
-          kind={panel}
-          onClose={close}
-          onChange={update}
-          items={panel === 'bag' ? bag : saved}
-          onAdd={add}
-          onEdit={load}
-        />
+        <Suspense fallback={<div role="status" className="toast">Loading…</div>}>
+          <Collection
+            kind={panel}
+            onClose={close}
+            onChange={update}
+            items={panel === 'bag' ? bag : saved}
+            onAdd={add}
+            onEdit={load}
+          />
+        </Suspense>
       )}
       {panel === 'menu' && (
         <Modal title="Menu" close={close}>

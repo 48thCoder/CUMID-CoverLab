@@ -4,6 +4,7 @@
   "description": "CUMID CoverLab — Interactive 3D diary customizer",
   "scripts": {
     "build": "tsc && vite build",
+    "build:offline": "tsc && vite build --mode offline",
     "dev": "vite",
     "preview": "vite preview"
   },
@@ -15,6 +16,7 @@
     "@fontsource/fraunces": "^5.3.2",
     "@fontsource/pacifico": "^5.3.1",
     "lucide-react": "^1.91.0",
+    "preact": "^10.29.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

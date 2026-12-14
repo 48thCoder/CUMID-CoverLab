@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { Ban } from 'lucide-react'
 import { colors, fonts, type Design } from './data'
-import image from './assets/art.png'
+import image from './assets/art.webp'
 import './cover.css'
 
 const sheet = new Image()
+sheet.fetchPriority = 'high'
 sheet.src = image
 const ready = sheet.decode()
 

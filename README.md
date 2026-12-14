@@ -1,6 +1,6 @@
 # CUMID CoverLab
 
-An interactive product customizer built with React, TypeScript, CSS 3D transforms and Canvas. This is a standalone concept. The character artwork was generated for this prototype. The logo, copy, ₹499 price and product specifications are illustrative.
+An interactive product customizer built with React components using Preact compatibility mode, TypeScript, CSS 3D transforms and Canvas. This is a standalone concept. The character artwork was generated for this prototype. The logo, copy, ₹499 price and product specifications are illustrative.
 
 ## Run locally
 
@@ -11,14 +11,16 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. To type-check and produce the self-contained static site, run
+Open the address printed by Vite. To type-check and produce the hosted static site, run
 
 ```sh
 npm run build
 npm run preview
 ```
 
-The built file is `dist/index.html`. It works directly in a modern browser, including offline. For static hosting, use `npm run build` as the build command and `dist` as the publish folder. The root index.html is the development entry point.
+Publish the whole `dist` directory. Relative asset URLs support the GitHub Pages project path. The build separates cacheable fonts, styles and WebP artwork, and loads the bag and saved drawer on demand.
+
+For a self-contained file, run `npm run build:offline` and open `dist-offline/index.html` directly.
 
 ## Explore the preview
 
