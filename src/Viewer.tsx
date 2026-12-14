@@ -70,9 +70,13 @@ export function Viewer({ design, view, setView }: Props) {
       el.style.setProperty('--collapse', inset + 'px')
     }
     pin()
+    // A breakpoint change may finish layout after the window resize event.
+    const observer = new ResizeObserver(pin)
+    observer.observe(el)
     window.addEventListener('scroll', pin, { passive: true })
     window.addEventListener('resize', pin)
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', pin)
       window.removeEventListener('resize', pin)
     }
