@@ -1,0 +1,621 @@
+.viewer {
+  position: sticky;
+  top: 24px;
+  min-height: 570px;
+  z-index: 2;
+}
+.stage {
+  container: preview / size;
+  --panel: #e6e2fa;
+  --inset: 22px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 38% 30%, #f3f0ff99, transparent 75%),
+    linear-gradient(140deg, #e0daf4, var(--panel) 50%, #d9d4ef);
+  user-select: none;
+  color: var(--ink);
+}
+.stage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: 0.066;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.stage.enlarged {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  z-index: 20;
+}
+.preview-tag,
+.stage .round,
+.view-tabs,
+.pagination {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+}
+.stage .round,
+.view-tabs,
+.pagination {
+  background: #fffffff5;
+  box-shadow: 0 3px 10px #2c25420b;
+}
+.preview-tag {
+  top: var(--inset);
+  left: var(--inset);
+  padding: 9px 14px;
+  gap: 7px;
+  background: #ffffffbf;
+  font-size: 13px;
+  font-weight: 680;
+}
+.stage:has([data-zoomed='true']) .preview-tag {
+  display: none;
+}
+.stage .round {
+  height: 41px;
+  width: 41px;
+  transition:
+    transform 0.22s,
+    background 0.22s;
+}
+.stage .round svg {
+  width: 20px;
+  height: 20px;
+}
+.expand,
+.magnification {
+  position: absolute;
+  right: var(--inset);
+  top: var(--inset);
+  z-index: 1;
+}
+.magnification {
+  right: calc(var(--inset) + 50px);
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 9px;
+}
+.magnification .round {
+  position: relative;
+}
+.view-tabs {
+  bottom: 4%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 5px;
+  gap: 1px;
+}
+.view-tabs button {
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 620;
+  padding: 12px 20px;
+  transition:
+    color 0.2s,
+    background 0.25s;
+}
+.view-tabs button[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+}
+.pagination {
+  top: var(--inset);
+  left: 50%;
+  translate: -50% 0;
+  font-weight: 650;
+  font-size: 13px;
+}
+.pagination span {
+  min-width: 49px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pagination button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.pagination button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.3;
+}
+.drag-note {
+  position: absolute;
+  left: 6%;
+  bottom: 16.5%;
+  pointer-events: none;
+  font: 700 clamp(18px, 1.6vw, 25px)/1.1 Caveat;
+  transform: rotate(-11deg);
+  color: #39344a;
+}
+.drag-note svg {
+  position: absolute;
+  bottom: 115%;
+  left: 31%;
+  width: 72%;
+}
+@media (hover: hover) {
+  .stage .round:hover {
+    transform: translateY(-2px);
+    background: #fff;
+  }
+  .view-tabs button[aria-pressed='false']:hover {
+    background: #f1eff8;
+  }
+}
+.viewport {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  border-radius: inherit;
+  container-type: size;
+  perspective: 2200px;
+  -webkit-tap-highlight-color: transparent;
+}
+.viewport:focus-visible {
+  outline-offset: -4px;
+}
+.viewport.dragging {
+  cursor: grabbing;
+}
+.enlarged .viewport {
+  touch-action: pinch-zoom;
+}
+.zoom,
+.pose,
+.book-body,
+.lid,
+.turn {
+  transform-style: preserve-3d;
+  position: absolute;
+}
+.zoom {
+  --h: min(65cqh, 79cqw);
+  --scale: 1;
+  --d: calc(var(--h) * 0.106);
+  --half: calc(var(--d) * 0.5);
+  --t: calc(var(--h) * 0.01);
+  top: 45.2%;
+  left: 50%;
+  height: var(--h);
+  aspect-ratio: 0.7;
+  transform: translate3d(-50%, -50%, 0) scale(var(--scale));
+  transition:
+    transform 0.55s,
+    top 0.32s;
+}
+.pose,
+.book-body {
+  inset: 0;
+}
+.pose {
+  transform: rotateZ(var(--rz)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.72s cubic-bezier(0.22, 0.67, 0.14, 1);
+}
+.dragging .pose {
+  transition: none;
+}
+.book-body {
+  transition: transform 0.7s cubic-bezier(0.2, 0.67, 0.14, 1);
+}
+.open .zoom {
+  --scale: 0.73;
+}
+.viewport[data-zoomed='true'] .zoom {
+  --scale: 1.13;
+  top: 42%;
+}
+.open[data-zoomed='true'] .zoom {
+  --scale: 0.84;
+  top: 46%;
+}
+.open .book-body {
+  transform: translateX(50%);
+}
+.cast {
+  position: absolute;
+  inset: 2% 1% 1%;
+  border-radius: 5%;
+  transform: translateZ(calc(-1 * var(--half) - var(--t) - 1px));
+  backface-visibility: hidden;
+  background: #493624;
+  box-shadow:
+    0 1px 3px #351f1780,
+    0.3cqh 1cqh 1.2cqh #2718106b,
+    1cqh 3.1cqh 3.4cqh #2519304a,
+    1.8cqh 4cqh 7cqh #3b29592a;
+  transition: left 0.55s;
+}
+.open .cast:not(.reverse-shadow) {
+  left: -97%;
+}
+.reverse-shadow {
+  transform: translateZ(calc(var(--half) + var(--t) + 1px)) rotateY(180deg);
+}
+.open .reverse-shadow {
+  display: none;
+}
+.lid {
+  inset: 0;
+  transform-origin: 0 50%;
+  transform: translateZ(var(--half));
+  transition: transform 0.76s cubic-bezier(0.34, 0.09, 0.12, 1);
+}
+.open .lid {
+  transform: translateZ(var(--half)) rotateY(-180deg);
+}
+.board,
+.lining,
+.sheets {
+  position: absolute;
+  inset: 0;
+  border-radius: 3% 6% 6% 3% / 2% 4.2% 4.2% 2%;
+  background: var(--cloth);
+}
+.top-board {
+  transform: translateZ(var(--t));
+  box-shadow:
+    0 0.23cqh 0 color-mix(in srgb, var(--cloth), #402200 32%),
+    0.15cqh 0.43cqh 0.2cqh #2614057d;
+  backface-visibility: hidden;
+}
+.bottom-board {
+  transform: translateZ(calc(-1 * (var(--half) + var(--t)))) rotateY(180deg);
+  border-radius: 6% 3% 3% 6% / 4.2% 2% 2% 4.2%;
+  box-shadow:
+    0 0.24cqh 0 color-mix(in srgb, var(--cloth), #402200 44%),
+    0 0.38cqh 0.16cqh #452706ad;
+}
+.lining {
+  transform: rotateY(180deg);
+  border-radius: 6% 3% 3% 6% / 4.2% 2% 2% 4.2%;
+  backface-visibility: hidden;
+  box-shadow: 0 0.5cqh 0.35cqh #26140577;
+}
+.sheets {
+  inset: 0.9% 1.2% 0.9% 0.3%;
+  transform: translateZ(calc(var(--half) - 0.3px));
+  background: #ede6cf;
+}
+.leaf {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 5% 5% 0/0 3% 3% 0;
+  backface-visibility: hidden;
+}
+.leaf.left {
+  border-radius: 5% 0 0 5%/3% 0 0 3%;
+}
+.lining .leaf {
+  left: 1.8%;
+  top: 1.2%;
+  width: 98.2%;
+  height: 97.6%;
+}
+.turn {
+  inset: 1.2% 1.8% 1.2% 0;
+  transform-origin: left;
+  animation: flip 0.48s ease-in-out forwards;
+}
+.turn.reverse {
+  animation-direction: reverse;
+}
+.turn .left {
+  transform: rotateY(180deg);
+}
+@keyframes flip {
+  from {
+    transform: translateZ(calc(var(--half) + 1px)) rotateY(0deg);
+  }
+  to {
+    transform: translateZ(calc(var(--half) + 1px)) rotateY(-180deg);
+  }
+}
+.edge,
+.spine,
+.ribbon {
+  position: absolute;
+}
+.edge {
+  --paper: repeating-linear-gradient(
+    var(--dir),
+    #d6cdb5 0px,
+    #f6efdc 0.95px,
+    #fef8ed 1.5px,
+    #c1b8a4 2px
+  );
+  background:
+    linear-gradient(var(--dir), #301b0680, transparent 13%, transparent 80%, #3a21116b), var(--paper);
+}
+.fore {
+  --dir: to right;
+  right: 1.2%;
+  width: var(--d);
+  top: 1%;
+  bottom: 1%;
+  transform: translateX(50%) rotateY(90deg);
+}
+.head,
+.tail {
+  --dir: to bottom;
+  left: 1%;
+  right: 1.2%;
+  height: var(--d);
+}
+.tail {
+  bottom: 0.95%;
+  transform: translateY(50%) rotateX(-90deg);
+  filter: brightness(0.91);
+}
+.head {
+  top: 0.95%;
+  transform: translateY(-50%) rotateX(90deg);
+}
+.spine {
+  width: calc(var(--d) + var(--t) * 2);
+  top: 0.25%;
+  bottom: 0.25%;
+  left: 0;
+  transform: translateX(-50%) rotateY(-90deg);
+  background: linear-gradient(90deg, #582f0059, transparent 46%, #fff3 80%, #4824003d), var(--cloth);
+  border-radius: 18%/1.4%;
+}
+.ribbon {
+  height: 12.6%;
+  width: 5.1%;
+  top: 97%;
+  left: 18%;
+  transform: rotateZ(3deg) translateZ(-0.1cqh);
+  background:
+    repeating-linear-gradient(0deg, #ffffff09 0 0.13cqh, #0001 0.15cqh 0.26cqh),
+    linear-gradient(88deg, #171716, #32312e 47%, #171717);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 87%, 0 100%);
+}
+/* Size the controls from the preview itself. It can be a narrow desktop column,
+   a pinned phone card, or a full-screen dialog at the same screen width. */
+@media (max-width: 1050px) {
+  .stage {
+    --inset: 16px;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .viewer {
+    min-height: 0;
+  }
+  .stage {
+    --inset: 13px;
+    border-radius: 20px;
+  }
+}
+@container preview (min-aspect-ratio: 10/11) {
+  .open .zoom {
+    --scale: 0.81;
+  }
+  .open[data-zoomed='true'] .zoom {
+    --scale: 0.94;
+  }
+}
+@container preview (max-width: 530px), (max-height: 500px) {
+  .view-tabs button {
+    padding: 11px 16px;
+  }
+  .preview-tag {
+    font-size: 12px;
+    padding: 8px 11px;
+    gap: 6px;
+  }
+  .drag-note {
+    left: 4%;
+    bottom: 18%;
+    font-size: 18px;
+  }
+  .stage:has(.open) .preview-tag {
+    display: none;
+  }
+  .pagination {
+    left: var(--inset);
+    translate: none;
+  }
+}
+@container preview (max-width: 430px), (max-height: 500px) {
+  .preview-tag {
+    font-size: 11px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .preview-tag svg {
+    width: 14px;
+    height: 14px;
+  }
+  .stage .round {
+    width: 36px;
+    height: 36px;
+  }
+  .stage .round svg {
+    width: 18px;
+    height: 18px;
+  }
+  .magnification {
+    right: calc(var(--inset) + 43px);
+    gap: 7px;
+  }
+  .view-tabs {
+    bottom: 3.5%;
+    padding: 4px;
+  }
+  .view-tabs button {
+    font-size: 12px;
+    padding: 10px 13px;
+    gap: 6px;
+  }
+  .view-tabs svg {
+    width: 15px;
+    height: 15px;
+  }
+  .drag-note {
+    font-size: 16px;
+    bottom: 17%;
+    left: 5%;
+  }
+  .pagination {
+    font-size: 12px;
+  }
+  .pagination button {
+    width: 35px;
+    height: 35px;
+  }
+  .zoom {
+    --h: min(61cqh, 79cqw);
+  }
+}
+@container preview (max-width: 640px) and (max-aspect-ratio: 1/1) {
+  .stage:has(.viewport:not(.open)) .magnification {
+    top: calc(var(--inset) + 48px);
+    right: var(--inset);
+    flex-direction: column;
+  }
+}
+@container preview (max-width: 530px) and (max-aspect-ratio: 9/10) {
+  .drag-note {
+    font-size: 16px;
+    width: 60px;
+    text-align: center;
+    left: 3%;
+    bottom: 18%;
+  }
+  .drag-note svg {
+    left: 18%;
+    bottom: 105%;
+  }
+}
+@container preview (max-aspect-ratio: 7/10) {
+  .zoom {
+    --h: 83cqw;
+  }
+  .open .zoom {
+    --scale: 0.69;
+  }
+  .open[data-zoomed='true'] .zoom {
+    --scale: 0.8;
+  }
+  .drag-note {
+    width: auto;
+    left: 6%;
+  }
+}
+/* On compact previews, reserve a top row for the pager and a bottom row for tabs. */
+@container preview (max-height: 339px) {
+  .drag-note,
+  .preview-tag {
+    display: none;
+  }
+}
+@container preview (max-height: 405px) {
+  .drag-note {
+    bottom: 19%;
+    font-size: 15px;
+    left: 3%;
+    width: 56px;
+    text-align: center;
+  }
+  .drag-note svg {
+    left: 14%;
+    width: 65%;
+  }
+  .zoom {
+    --h: min(59cqh, 77cqw);
+    top: 44%;
+  }
+  .open .zoom {
+    top: 46%;
+  }
+  .viewport[data-zoomed='true'] .zoom {
+    top: 40%;
+  }
+  .open[data-zoomed='true'] .zoom {
+    top: 46%;
+  }
+  .stage:has(.viewport:not(.open)) .magnification {
+    flex-direction: column;
+    top: calc(var(--inset) + 42px);
+    right: var(--inset);
+  }
+  .view-tabs {
+    bottom: 10px;
+  }
+  .view-tabs button {
+    padding: 8px 12px;
+  }
+}
+@container preview (max-height: 319px) {
+  .expand {
+    top: 8px;
+    right: 8px;
+  }
+  .magnification {
+    top: 8px;
+    right: 52px;
+    gap: 8px;
+  }
+  .stage:has(.viewport:not(.open)) .magnification {
+    top: 49px;
+    right: 8px;
+  }
+  .pagination {
+    top: 8px;
+    left: 8px;
+  }
+  .zoom {
+    --h: 57cqh;
+    top: 40%;
+  }
+  .open .zoom {
+    top: 48%;
+    --scale: 0.75;
+  }
+  .viewport[data-zoomed='true'] .zoom {
+    top: 38%;
+  }
+  .open[data-zoomed='true'] .zoom {
+    top: 48%;
+    --scale: 0.86;
+  }
+  .view-tabs {
+    bottom: 7px;
+  }
+  .view-tabs button {
+    padding-block: 7px;
+  }
+}
+@container preview (max-width: 285px) {
+  .view-tabs button {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .pagination span {
+    min-width: 40px;
+    font-size: 11px;
+  }
+  .pagination button {
+    width: 30px;
+  }
+}
